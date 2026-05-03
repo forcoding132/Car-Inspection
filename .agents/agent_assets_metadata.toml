@@ -1,0 +1,26 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "CeII0vs4vjD99Ga1hn1bd"
+uri = "file://artifacts/car-detailing/public/images/hero.png"
+type = "image"
+title = "hero car detailing"
+
+[[generated]]
+id = "tjQ4y6BKRFDh4L_OI8OC2"
+uri = "file://artifacts/car-detailing/public/images/exterior.png"
+type = "image"
+title = "exterior detailing"
+
+[[generated]]
+id = "bGwXjjGWggPOLR6vTLf7O"
+uri = "file://artifacts/car-detailing/public/images/interior.png"
+type = "image"
+title = "interior detailing"
+
+[[generated]]
+id = "BzvvmxNTrPzaXGhkK-0Vo"
+uri = "file://artifacts/car-detailing/public/images/success.png"
+type = "image"
+title = "booking success"

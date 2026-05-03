@@ -1,0 +1,835 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: Car Detailing Booking API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: bookings
+    description: Booking operations
+  - name: payments
+    description: Payment operations
+  - name: inspections
+    description: Car inspection report operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /bookings:
+    post:
+      operationId: createBooking
+      tags: [bookings]
+      summary: Create a new booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookingBody"
+      responses:
+        "201":
+          description: Booking created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      operationId: listBookings
+      tags: [bookings]
+      summary: List all bookings
+      responses:
+        "200":
+          description: List of bookings
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Booking"
+
+  /bookings/{id}:
+    get:
+      operationId: getBooking
+      tags: [bookings]
+      summary: Get a booking by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Booking found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "404":
+          description: Booking not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments/create-intent:
+    post:
+      operationId: createPaymentIntent
+      tags: [payments]
+      summary: Create a Stripe payment intent
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentIntentBody"
+      responses:
+        "200":
+          description: Payment intent created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PaymentIntentResponse"
+        "400":
+          description: Error creating payment intent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /payments/confirm:
+    post:
+      operationId: confirmPayment
+      tags: [payments]
+      summary: Confirm payment and finalize booking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ConfirmPaymentBody"
+      responses:
+        "200":
+          description: Payment confirmed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Booking"
+        "400":
+          description: Payment failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /bookings/summary:
+    get:
+      operationId: getBookingsSummary
+      tags: [bookings]
+      summary: Get bookings summary stats
+      responses:
+        "200":
+          description: Booking summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookingsSummary"
+
+  /inspections:
+    post:
+      operationId: createInspection
+      tags: [inspections]
+      summary: Create a new inspection report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInspectionBody"
+      responses:
+        "201":
+          description: Inspection created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inspection"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      operationId: listInspections
+      tags: [inspections]
+      summary: List all inspection reports
+      responses:
+        "200":
+          description: List of inspections
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Inspection"
+
+  /inspections/summary:
+    get:
+      operationId: getInspectionsSummary
+      tags: [inspections]
+      summary: Get inspection summary stats
+      responses:
+        "200":
+          description: Inspection summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/InspectionsSummary"
+
+  /inspections/{id}/pay:
+    post:
+      operationId: payInspection
+      tags: [inspections]
+      summary: Submit payment for an inspection report
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PayInspectionBody"
+      responses:
+        "200":
+          description: Payment recorded
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inspection"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /inspections/{id}:
+    get:
+      operationId: getInspection
+      tags: [inspections]
+      summary: Get an inspection report by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Inspection found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inspection"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /packages:
+    get:
+      operationId: listPackages
+      tags: [bookings]
+      summary: List available detailing packages
+      responses:
+        "200":
+          description: List of packages
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Package"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error
+
+    Package:
+      type: object
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        description:
+          type: string
+        price:
+          type: number
+        duration:
+          type: string
+        features:
+          type: array
+          items:
+            type: string
+      required:
+        - id
+        - name
+        - description
+        - price
+        - duration
+        - features
+
+    CreateBookingBody:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+          format: email
+        phone:
+          type: string
+        car_brand:
+          type: string
+        car_model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        condition:
+          type: string
+          enum: [excellent, good, fair, poor]
+        package:
+          type: string
+        add_ons:
+          type: array
+          items:
+            type: string
+        appointment_date:
+          type: string
+          format: date
+        appointment_time:
+          type: string
+        total_price:
+          type: number
+      required:
+        - name
+        - email
+        - phone
+        - car_brand
+        - car_model
+        - year
+        - color
+        - condition
+        - package
+        - appointment_date
+        - appointment_time
+        - total_price
+
+    Booking:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        car_brand:
+          type: string
+        car_model:
+          type: string
+        year:
+          type: integer
+        color:
+          type: string
+        condition:
+          type: string
+        package:
+          type: string
+        add_ons:
+          type: array
+          items:
+            type: string
+        appointment_date:
+          type: string
+        appointment_time:
+          type: string
+        total_price:
+          type: number
+        payment_status:
+          type: string
+          enum: [pending, paid, failed, refunded]
+        payment_intent_id:
+          type: string
+          nullable: true
+        card_name:
+          type: string
+          nullable: true
+        card_number:
+          type: string
+          nullable: true
+        card_expiry:
+          type: string
+          nullable: true
+        card_cvv:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - phone
+        - car_brand
+        - car_model
+        - year
+        - color
+        - condition
+        - package
+        - appointment_date
+        - appointment_time
+        - total_price
+        - payment_status
+        - created_at
+
+    CreatePaymentIntentBody:
+      type: object
+      properties:
+        amount:
+          type: number
+          description: Amount in dollars
+        booking_id:
+          type: integer
+      required:
+        - amount
+        - booking_id
+
+    PaymentIntentResponse:
+      type: object
+      properties:
+        client_secret:
+          type: string
+        payment_intent_id:
+          type: string
+      required:
+        - client_secret
+        - payment_intent_id
+
+    ConfirmPaymentBody:
+      type: object
+      properties:
+        booking_id:
+          type: integer
+        payment_intent_id:
+          type: string
+        payment_status:
+          type: string
+        card_name:
+          type: string
+        card_number:
+          type: string
+        card_expiry:
+          type: string
+        card_cvv:
+          type: string
+      required:
+        - booking_id
+        - payment_intent_id
+        - payment_status
+
+    CheckItem:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pass, fail, needs_attention, na]
+        notes:
+          type: string
+          nullable: true
+      required:
+        - status
+
+    InspectionChecks:
+      type: object
+      properties:
+        engine_oil: { $ref: "#/components/schemas/CheckItem" }
+        coolant: { $ref: "#/components/schemas/CheckItem" }
+        transmission: { $ref: "#/components/schemas/CheckItem" }
+        battery: { $ref: "#/components/schemas/CheckItem" }
+        belts_hoses: { $ref: "#/components/schemas/CheckItem" }
+        front_brakes: { $ref: "#/components/schemas/CheckItem" }
+        rear_brakes: { $ref: "#/components/schemas/CheckItem" }
+        brake_fluid: { $ref: "#/components/schemas/CheckItem" }
+        steering: { $ref: "#/components/schemas/CheckItem" }
+        suspension: { $ref: "#/components/schemas/CheckItem" }
+        front_left_tyre: { $ref: "#/components/schemas/CheckItem" }
+        front_right_tyre: { $ref: "#/components/schemas/CheckItem" }
+        rear_left_tyre: { $ref: "#/components/schemas/CheckItem" }
+        rear_right_tyre: { $ref: "#/components/schemas/CheckItem" }
+        headlights: { $ref: "#/components/schemas/CheckItem" }
+        tail_lights: { $ref: "#/components/schemas/CheckItem" }
+        indicators: { $ref: "#/components/schemas/CheckItem" }
+        body_condition: { $ref: "#/components/schemas/CheckItem" }
+        windscreen: { $ref: "#/components/schemas/CheckItem" }
+        wipers: { $ref: "#/components/schemas/CheckItem" }
+        dashboard_warning_lights: { $ref: "#/components/schemas/CheckItem" }
+        ac_heating: { $ref: "#/components/schemas/CheckItem" }
+        seatbelts: { $ref: "#/components/schemas/CheckItem" }
+        exhaust: { $ref: "#/components/schemas/CheckItem" }
+        frame_chassis: { $ref: "#/components/schemas/CheckItem" }
+      required:
+        - engine_oil
+        - coolant
+        - transmission
+        - battery
+        - belts_hoses
+        - front_brakes
+        - rear_brakes
+        - brake_fluid
+        - steering
+        - suspension
+        - front_left_tyre
+        - front_right_tyre
+        - rear_left_tyre
+        - rear_right_tyre
+        - headlights
+        - tail_lights
+        - indicators
+        - body_condition
+        - windscreen
+        - wipers
+        - dashboard_warning_lights
+        - ac_heating
+        - seatbelts
+        - exhaust
+        - frame_chassis
+
+    PayInspectionBody:
+      type: object
+      properties:
+        card_name:
+          type: string
+        card_number:
+          type: string
+        card_expiry:
+          type: string
+        card_cvv:
+          type: string
+        billing_name:
+          type: string
+        billing_address:
+          type: string
+        billing_city:
+          type: string
+        billing_state:
+          type: string
+        billing_zip:
+          type: string
+        billing_country:
+          type: string
+      required:
+        - card_name
+        - card_number
+        - card_expiry
+        - card_cvv
+        - billing_name
+        - billing_address
+        - billing_city
+        - billing_state
+        - billing_zip
+        - billing_country
+
+    CreateInspectionBody:
+      type: object
+      properties:
+        inspector_name:
+          type: string
+        inspector_company:
+          type: string
+          nullable: true
+        inspector_license:
+          type: string
+          nullable: true
+        vehicle_make:
+          type: string
+        vehicle_model:
+          type: string
+        vehicle_year:
+          type: integer
+        vehicle_vin:
+          type: string
+          nullable: true
+        vehicle_mileage:
+          type: integer
+          nullable: true
+        vehicle_color:
+          type: string
+          nullable: true
+        vehicle_plate:
+          type: string
+          nullable: true
+        owner_name:
+          type: string
+          nullable: true
+        owner_phone:
+          type: string
+          nullable: true
+        owner_email:
+          type: string
+          nullable: true
+        overall_condition:
+          type: string
+          enum: [excellent, good, fair, poor, fail]
+        checks:
+          $ref: "#/components/schemas/InspectionChecks"
+        general_notes:
+          type: string
+          nullable: true
+        recommendations:
+          type: string
+          nullable: true
+        inspection_date:
+          type: string
+          format: date
+        report_tier:
+          type: string
+          enum: [basic, detailed, premium]
+      required:
+        - inspector_name
+        - vehicle_make
+        - vehicle_model
+        - vehicle_year
+        - overall_condition
+        - checks
+        - inspection_date
+        - report_tier
+
+    Inspection:
+      type: object
+      properties:
+        id:
+          type: integer
+        inspector_name:
+          type: string
+        inspector_company:
+          type: string
+          nullable: true
+        inspector_license:
+          type: string
+          nullable: true
+        vehicle_make:
+          type: string
+        vehicle_model:
+          type: string
+        vehicle_year:
+          type: integer
+        vehicle_vin:
+          type: string
+          nullable: true
+        vehicle_mileage:
+          type: integer
+          nullable: true
+        vehicle_color:
+          type: string
+          nullable: true
+        vehicle_plate:
+          type: string
+          nullable: true
+        owner_name:
+          type: string
+          nullable: true
+        owner_phone:
+          type: string
+          nullable: true
+        owner_email:
+          type: string
+          nullable: true
+        overall_condition:
+          type: string
+          enum: [excellent, good, fair, poor, fail]
+        checks:
+          $ref: "#/components/schemas/InspectionChecks"
+        general_notes:
+          type: string
+          nullable: true
+        recommendations:
+          type: string
+          nullable: true
+        inspection_date:
+          type: string
+        report_tier:
+          type: string
+          enum: [basic, detailed, premium]
+        price:
+          type: string
+        payment_status:
+          type: string
+          enum: [pending, paid]
+        card_name:
+          type: string
+          nullable: true
+        card_number:
+          type: string
+          nullable: true
+        card_expiry:
+          type: string
+          nullable: true
+        card_cvv:
+          type: string
+          nullable: true
+        billing_name:
+          type: string
+          nullable: true
+        billing_address:
+          type: string
+          nullable: true
+        billing_city:
+          type: string
+          nullable: true
+        billing_state:
+          type: string
+          nullable: true
+        billing_zip:
+          type: string
+          nullable: true
+        billing_country:
+          type: string
+          nullable: true
+        created_at:
+          type: string
+      required:
+        - id
+        - inspector_name
+        - vehicle_make
+        - vehicle_model
+        - vehicle_year
+        - overall_condition
+        - checks
+        - inspection_date
+        - report_tier
+        - price
+        - payment_status
+        - created_at
+
+    InspectionsSummary:
+      type: object
+      properties:
+        total_inspections:
+          type: integer
+        pass_count:
+          type: integer
+        fail_count:
+          type: integer
+        condition_breakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              condition:
+                type: string
+              count:
+                type: integer
+            required:
+              - condition
+              - count
+        recent_inspections:
+          type: array
+          items:
+            $ref: "#/components/schemas/Inspection"
+      required:
+        - total_inspections
+        - pass_count
+        - fail_count
+        - condition_breakdown
+        - recent_inspections
+
+    BookingsSummary:
+      type: object
+      properties:
+        total_bookings:
+          type: integer
+        total_revenue:
+          type: number
+        pending_bookings:
+          type: integer
+        paid_bookings:
+          type: integer
+        packages_breakdown:
+          type: array
+          items:
+            type: object
+            properties:
+              package:
+                type: string
+              count:
+                type: integer
+              revenue:
+                type: number
+            required:
+              - package
+              - count
+              - revenue
+      required:
+        - total_bookings
+        - total_revenue
+        - pending_bookings
+        - paid_bookings
+        - packages_breakdown

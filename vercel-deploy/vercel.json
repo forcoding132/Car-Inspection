@@ -1,0 +1,14 @@
+{
+  "buildCommand": "pnpm run build",
+  "installCommand": "pnpm install",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/inspections/summary", "destination": "/api/inspections/summary" },
+    { "source": "/api/inspections/:id/pay", "destination": "/api/inspections/[id]/pay" },
+    { "source": "/api/inspections/:id", "destination": "/api/inspections/[id]" },
+    { "source": "/api/inspections", "destination": "/api/inspections/index" },
+    { "source": "/api/admin/inspections", "destination": "/api/admin/inspections" },
+    { "source": "/api/healthz", "destination": "/api/healthz" },
+    { "source": "/(.*)", "destination": "/index.html" }
+  ]
+}

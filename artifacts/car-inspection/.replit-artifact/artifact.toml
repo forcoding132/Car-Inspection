@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/inspection/"
+title = "Car Inspection Report"
+version = "1.0.0"
+id = "artifacts/car-inspection"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/inspection/" ]
+localPort = 20710
+
+[services.development]
+run = "pnpm --filter @workspace/car-inspection run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/car-inspection", "run", "build" ]
+publicDir = "artifacts/car-inspection/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20710"
+BASE_PATH = "/inspection/"
